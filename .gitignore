@@ -1,0 +1,33 @@
+# Traffic captures and data
+data/
+*.pcap
+*.pcapng
+*.parquet
+*.h5
+*.zip
+
+# Secrets and server configs
+.env
+.env.*
+!.env.example
+configs/local/
+*.key
+*.pem
+
+# Models are published only by a separate decision
+models/
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.pkl
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# System
+.DS_Store
