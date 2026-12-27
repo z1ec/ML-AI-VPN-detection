@@ -2,7 +2,7 @@
 
 Can a model tell a VPN tunnel from ordinary HTTPS when it sees only packet sizes, directions and timing?
 
-> **Status:** in progress, January–February 2027. No results yet.
+> **Status:** starts in mid-January 2027. No results yet.
 
 ## The question
 
@@ -35,7 +35,7 @@ data/        local only, never committed
 
 ## Docs
 
-- [Roadmap](docs/roadmap.md) (in Russian)
+- [Roadmap](docs/roadmap.md)
 - [Learning log](docs/log.md)
 
 ## Scope

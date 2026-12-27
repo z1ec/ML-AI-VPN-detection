@@ -1,85 +1,81 @@
-# Задание 1. Первая разница
+# Task 1. First difference
 
-**Срок:** 28–30 декабря, около 6 часов.
-**Результат:** 200 своих соединений и одно правило, которое отличает VPN от обычного HTTPS.
+**When:** from 15 January, about 6 hours. It will be split into smaller steps before the start.
+**Result:** 200 connections of my own and one rule that tells VPN from ordinary HTTPS.
 
-## Зачем так в компаниях
+## Why companies do it this way
 
-Cisco обучает модель, которая узнаёт программы по зашифрованному трафику. Самое ценное там не модель, а метки: их берут с компьютеров, где точно известно, какая программа открыла соединение. [Прочитайте статью](https://blogs.cisco.com/security/how-the-endpoint-taught-the-firewall-to-name-processes/) и найдите ответ: почему одного отпечатка TLS мало?
+Cisco trains a model that recognizes programs by their encrypted traffic. The most valuable part is not the model but the labels: they come from computers where it is known exactly which program opened each connection. [Read the article](https://blogs.cisco.com/security/how-the-endpoint-taught-the-firewall-to-name-processes/) and find the answer: why is a TLS fingerprint alone not enough?
 
-## Шаг 1. Сервер (1–1,5 часа)
+## Step 1. Server (1–1.5 hours)
 
-- Google Cloud, машина класса `e2-small` в Европе, сетевой уровень **Standard**. Поставьте оповещение о бюджете.
-- Xray: VLESS + Reality + Vision. XHTTP добавим в следующем задании.
-- На том же сервере – обычный сайт с несколькими страницами разного размера.
-- Кроме вас сервером никто не пользуется.
+- Google Cloud, an `e2-small` machine in Europe, **Standard** network tier. Set a budget alert.
+- Xray: VLESS + REALITY + Vision. XHTTP comes in the next task.
+- An ordinary website on the same server, with several pages of different sizes.
+- Nobody else uses the server.
 
-Адрес, домен и ключи храните в `.env`, в git они не попадают.
+The address, domain and keys are kept in `.env` and never reach git.
 
-## Шаг 2. Скрипт сбора (2–2,5 часа)
+## Step 2. Capture script (2–2.5 hours)
 
-Напишите скрипт, который:
+Write a script that:
 
-1. берёт список из 20–30 сайтов, включая ваш;
-2. для каждой сессии выбирает режим: `direct` или `reality-vision`;
-3. запускает `tcpdump` на внешнем интерфейсе Mac;
-4. открывает сайты **одним и тем же браузером**, меняется только прокси;
-5. сохраняет запись и паспорт сессии: номер, режим, сеть, время, версия Xray.
+1. takes a list of 20–30 websites, including your own;
+2. chooses a mode for each session: `direct` or `reality-vision`;
+3. starts `tcpdump` on the external network interface of the Mac;
+4. opens the websites in **the same browser** every time, changing only the proxy;
+5. saves the capture and a session passport: number, mode, network, time, Xray version.
 
-Условия:
+Conditions:
 
-- Режимы чередуются случайно, а не «сначала всё обычное, потом всё VPN».
-- Не меньше пяти сессий на режим, часть из дома, часть с телефона.
-- Другие программы на Mac закрыты.
-- Между запросами есть пауза, сайты не перегружаем.
+- Modes alternate at random, not "all regular first, then all VPN".
+- At least five sessions per mode, some from home and some from a phone.
+- Other programs on the Mac are closed.
+- There is a pause between requests, so the websites are not overloaded.
 
-Подумайте до начала: что запомнит модель, если весь VPN записать вечером с телефона, а обычный трафик утром из дома?
+Think before you start: what will the model remember if all VPN traffic is recorded in the evening over a phone, and all regular traffic in the morning at home?
 
-## Шаг 3. Таблица соединений (1–1,5 часа)
+## Step 3. Table of connections (1–1.5 hours)
 
-Из записей получите таблицу, одна строка – одно TCP-соединение:
+Turn the captures into a table where one row is one TCP connection:
 
-| Поле | Что это |
+| Field | Meaning |
 | --- | --- |
-| `session_id`, `mode`, `network` | из паспорта сессии, **не признаки** |
-| `is_vpn` | метка |
-| `packets_up`, `packets_down` | число пакетов в каждую сторону |
-| `bytes_up`, `bytes_down` | байты в каждую сторону |
-| `duration` | длительность |
-| `sizes`, `directions`, `gaps` | первые 30 пакетов: размер, направление, пауза |
+| `session_id`, `mode`, `network` | from the session passport, **not features** |
+| `is_vpn` | label |
+| `packets_up`, `packets_down` | number of packets in each direction |
+| `bytes_up`, `bytes_down` | bytes in each direction |
+| `duration` | duration |
+| `sizes`, `directions`, `gaps` | first 30 packets: size, direction, gap |
 
-Метка зависит от режима и адреса вместе. В режиме VPN соединение с вашим сервером – туннель. В обычном режиме соединение с тем же сервером – просто сайт. Соединения посторонних программ выбрасывайте. После разметки адреса из таблицы удалите.
+The label depends on the mode and the address together. In VPN mode, a connection to your server is a tunnel. In direct mode, a connection to the same server is just a website. Drop connections made by other programs. Remove the addresses from the table once the labels are set.
 
-Для чтения записей подойдут `dpkt` или `scapy`. Ваш сниффер на C++ пока не читает `.pcap` и ставит пакету текущее время, поэтому здесь он не поможет. Можно вернуться к нему на неделе 6.
+`dpkt` or `scapy` can read the captures.
 
-Проверка: выберите три соединения и сравните с Wireshark.
+Check: pick three connections and compare them with Wireshark.
 
-## Шаг 4. Одно правило (1 час)
+## Step 4. One rule (1 hour)
 
-1. Постройте гистограммы 3–4 полей для двух классов.
-2. Для одного поля посчитайте среднее и дисперсию вручную на NumPy, сверьте с `np.mean` и `np.var`.
-   Дисперсия показывает, насколько значения разбросаны вокруг среднего: берём отклонения, возводим в квадрат, усредняем.
-3. Выберите одно поле и порог на половине сессий.
-4. На другой половине посчитайте матрицу ошибок, precision и recall. Сами, без scikit-learn.
+1. Draw histograms of 3–4 fields for both classes.
+2. Choose one field and a threshold using half of the sessions.
+3. On the other half, compute the confusion matrix, precision and recall yourself, without scikit-learn.
 
-## Теория по ходу (около 30 минут)
+If you need the theory, find "Confusion Matrix" and "Sensitivity and Specificity" by StatQuest on YouTube.
 
-StatQuest на YouTube: «Confusion Matrix», затем «Sensitivity and Specificity». Смотреть, когда дойдёте до шага 4.
+## Done when
 
-## Готово, когда
+- [ ] there are about 100 connections per class, from at least five sessions each
+- [ ] the table matches Wireshark for three connections
+- [ ] there is a threshold, a confusion matrix, precision and recall on unseen sessions
+- [ ] git contains no captures, keys or server address
+- [ ] there is an entry in `docs/log.md`
 
-- [ ] есть около 100 соединений на класс, минимум из пяти сессий каждый;
-- [ ] таблица сверена с Wireshark на трёх соединениях;
-- [ ] есть порог, матрица ошибок, precision и recall на незнакомых сессиях;
-- [ ] в git нет записей, ключей и адреса сервера;
-- [ ] в `docs/log.md` есть запись.
+## Questions to answer in the chat
 
-## Вопросы, на которые ответите в чате
+1. Which field separates the classes best? Why do you think so?
+2. Is it a property of the VPN or of the way you recorded the data?
+3. Out of 1,000 connections, 10 are VPN. How many false alarms will your rule raise?
+4. What changes if you look only at accuracy?
+5. How does precision differ from recall? Which one matters more to a network administrator?
 
-1. Какое поле разделяет классы лучше всего? Почему, по-вашему?
-2. Это свойство VPN или того, как вы записывали?
-3. Из 1000 соединений 10 – VPN. Сколько ложных тревог даст ваше правило?
-4. Что изменится, если смотреть только на accuracy?
-5. Чем precision отличается от recall? Что важнее администратору сети?
-
-Правило может сработать плохо, это нормально. Идеальный результат подозрительнее: сначала ищите перекос в записи.
+The rule may work badly, and that is fine. A perfect result is more suspicious: look for bias in the captures first.
