@@ -38,6 +38,10 @@ data/        local only, never committed
 - [Roadmap](docs/roadmap.md)
 - [Learning log](docs/log.md)
 
+## Where it started
+
+My first machine learning project, [Handwriting Recognition with Neural Networks](https://github.com/z1ec/ML-AI-handwriting-recognition), is where I learned how training works.
+
 ## Scope
 
 A study project about visibility on networks you manage. It is not a blocking tool.
